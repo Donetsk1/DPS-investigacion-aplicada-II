@@ -1,27 +1,45 @@
-import { View, Text, TextInput, Button, FlatList, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useState } from 'react';
+import {
+    Alert,
+    Button,
+    FlatList,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from 'react-native';
 
-export default function HomeScreen({ navigation }) {
+import {
+    appendTask,
+    filterTasks,
+    getTaskCountLabel,
+    getTaskStats,
+    removeTask,
+    TASK_FILTERS,
+    toggleTaskCompletion,
+} from '../services/tasks/taskService';
+
+export default function HomeScreen() {
   const [task, setTask] = useState('');
   const [tasks, setTasks] = useState([]);
-
+  const [activeFilter, setActiveFilter] = useState(TASK_FILTERS.ALL);
 
   const addTask = () => {
-    if (task.trim() === '') {
+    const result = appendTask(tasks, task);
+
+    if (result.errorCode === 'EMPTY_TASK') {
       Alert.alert('Error', 'La tarea no puede estar vacía');
       return;
     }
 
-    const newTask = {
-      id: Date.now().toString(),
-      text: task.trim(),
-      createdAt: new Date().toLocaleDateString('es-ES'),
-    };
-
-    setTasks([...tasks, newTask]);
+    setTasks(result.tasks);
     setTask('');
   };
 
+  const markTask = (taskId) => {
+    setTasks((currentTasks) => toggleTaskCompletion(currentTasks, taskId));
+  };
 
   const deleteTask = (id) => {
     Alert.alert(
@@ -33,27 +51,25 @@ export default function HomeScreen({ navigation }) {
           text: 'Eliminar',
           style: 'destructive',
           onPress: () => {
-            const updatedTasks = tasks.filter((task) => task.id !== id);
-            setTasks(updatedTasks);
+            setTasks((currentTasks) => removeTask(currentTasks, id));
           },
         },
       ]
     );
   };
 
-
-  const getTotalTasks = () => {
-    return tasks.length;
-  };
+  const taskCountLabel = getTaskCountLabel(tasks);
+  const taskStats = getTaskStats(tasks);
+  const visibleTasks = filterTasks(tasks, activeFilter);
+  const isFilterEmpty = tasks.length > 0 && visibleTasks.length === 0;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Gestor de Tareas</Text>
-        <Text style={styles.taskCount}>
-          {getTotalTasks() === 0
-            ? 'No hay tareas'
-            : `${getTotalTasks()} tarea${getTotalTasks() > 1 ? 's' : ''}`}
+        <Text style={styles.taskCount}>{taskCountLabel}</Text>
+        <Text style={styles.taskStats}>
+          Pendientes: {taskStats.pending} | Completadas: {taskStats.completed}
         </Text>
       </View>
 
@@ -70,15 +86,79 @@ export default function HomeScreen({ navigation }) {
         <Button title="Agregar" onPress={addTask} />
       </View>
 
+      <View style={styles.filtersRow}>
+        <TouchableOpacity
+          style={[
+            styles.filterButton,
+            activeFilter === TASK_FILTERS.ALL ? styles.filterButtonActive : null,
+          ]}
+          onPress={() => setActiveFilter(TASK_FILTERS.ALL)}
+        >
+          <Text
+            style={[
+              styles.filterButtonText,
+              activeFilter === TASK_FILTERS.ALL ? styles.filterButtonTextActive : null,
+            ]}
+          >
+            Todas
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.filterButton,
+            activeFilter === TASK_FILTERS.PENDING ? styles.filterButtonActive : null,
+          ]}
+          onPress={() => setActiveFilter(TASK_FILTERS.PENDING)}
+        >
+          <Text
+            style={[
+              styles.filterButtonText,
+              activeFilter === TASK_FILTERS.PENDING ? styles.filterButtonTextActive : null,
+            ]}
+          >
+            Pendientes
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.filterButton,
+            activeFilter === TASK_FILTERS.COMPLETED ? styles.filterButtonActive : null,
+          ]}
+          onPress={() => setActiveFilter(TASK_FILTERS.COMPLETED)}
+        >
+          <Text
+            style={[
+              styles.filterButtonText,
+              activeFilter === TASK_FILTERS.COMPLETED ? styles.filterButtonTextActive : null,
+            ]}
+          >
+            Completadas
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <FlatList
-        data={tasks}
+        data={visibleTasks}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.taskItem}>
             <View style={styles.taskInfo}>
-              <Text style={styles.taskText}>{item.text}</Text>
+              <Text style={[styles.taskText, item.completed ? styles.taskTextCompleted : null]}>
+                {item.text}
+              </Text>
+              <Text style={styles.taskStatus}>
+                {item.completed ? 'Completada' : 'Pendiente'}
+              </Text>
               <Text style={styles.taskDate}>{item.createdAt}</Text>
             </View>
+            <TouchableOpacity
+              style={[styles.markButton, item.completed ? styles.reopenButton : styles.completeButton]}
+              onPress={() => markTask(item.id)}
+            >
+              <Text style={styles.markButtonText}>
+                {item.completed ? 'Reabrir' : 'Completar'}
+              </Text>
+            </TouchableOpacity>
             <TouchableOpacity
               style={styles.deleteButton}
               onPress={() => deleteTask(item.id)}
@@ -89,9 +169,13 @@ export default function HomeScreen({ navigation }) {
         )}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No hay tareas pendientes</Text>
+            <Text style={styles.emptyText}>
+              {isFilterEmpty ? 'No hay tareas en este filtro' : 'No hay tareas pendientes'}
+            </Text>
             <Text style={styles.emptySubtext}>
-              Agrega una nueva tarea para comenzar
+              {isFilterEmpty
+                ? 'Cambia de filtro para ver otras tareas'
+                : 'Agrega una nueva tarea para comenzar'}
             </Text>
           </View>
         }
@@ -121,10 +205,16 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666',
   },
+  taskStats: {
+    marginTop: 4,
+    fontSize: 12,
+    color: '#666',
+  },
   inputContainer: {
     flexDirection: 'row',
     marginBottom: 16,
     gap: 8,
+    alignItems: 'center',
   },
   input: {
     flex: 1,
@@ -134,6 +224,32 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
+  },
+  filtersRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  filterButton: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#d0d0d0',
+    backgroundColor: '#ffffff',
+    alignItems: 'center',
+  },
+  filterButtonActive: {
+    borderColor: '#007bff',
+    backgroundColor: '#eaf3ff',
+  },
+  filterButtonText: {
+    fontSize: 13,
+    color: '#444',
+    fontWeight: '600',
+  },
+  filterButtonTextActive: {
+    color: '#005ecb',
   },
   listContent: {
     paddingBottom: 20,
@@ -157,15 +273,47 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 4,
   },
+  taskTextCompleted: {
+    textDecorationLine: 'line-through',
+    color: '#888',
+  },
+  taskStatus: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#666',
+    marginBottom: 2,
+  },
   taskDate: {
     fontSize: 12,
     color: '#999',
   },
+  markButton: {
+    marginLeft: 8,
+    minWidth: 92,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  completeButton: {
+    backgroundColor: '#007bff',
+  },
+  reopenButton: {
+    backgroundColor: '#6c757d',
+  },
+  markButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
   deleteButton: {
+    marginLeft: 8,
+    minWidth: 84,
     backgroundColor: '#ff4444',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 6,
+    alignItems: 'center',
   },
   deleteButtonText: {
     color: '#fff',

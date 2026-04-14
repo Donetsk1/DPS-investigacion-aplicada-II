@@ -1,37 +1,54 @@
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
 import { useState } from 'react';
+import { Button, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import {
+    authenticateUser,
+    getDemoCredentials,
+    validateLoginFields,
+} from '../services/auth/authService';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
+  const showAlert = (title, message) => {
+    const alertModule = require('react-native/Libraries/Alert/Alert');
+    const alertFn = alertModule.alert || alertModule.default?.alert;
+
+    if (typeof alertFn === 'function') {
+      alertFn(title, message);
+    }
+  };
 
   const handleLogin = () => {
+    const validation = validateLoginFields(email, password);
 
-    if (email.trim() === '' || password.trim() === '') {
-      Alert.alert('Error', 'Todos los campos son obligatorios');
+    if (!validation.isValid) {
+      if (validation.errorCode === 'EMPTY_FIELDS') {
+        showAlert('Error', 'Todos los campos son obligatorios');
+      }
+
+      if (validation.errorCode === 'INVALID_EMAIL_FORMAT') {
+        showAlert('Error', 'El formato del correo electrónico no es válido');
+      }
+
       return;
     }
 
+    const authResult = authenticateUser(email, password);
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email.trim())) {
-      Alert.alert('Error', 'El formato del correo electrónico no es válido');
-      return;
-    }
-
-
-    const validEmail = 'admin@gmail.com';
-    const validPassword = '1234';
-
-    if (email.trim() === validEmail && password === validPassword) {
+    if (authResult.success) {
       navigation.navigate('Home');
     } else {
-      Alert.alert('Error', 'Credenciales incorrectas');
+      if (authResult.errorCode === 'INVALID_CREDENTIALS') {
+        showAlert('Error', 'Credenciales incorrectas');
+      }
+
       setPassword('');
     }
   };
 
+  const credentials = getDemoCredentials();
 
   const handleSubmitEditing = () => {
     handleLogin();
@@ -81,8 +98,8 @@ export default function LoginScreen({ navigation }) {
 
         <View style={styles.credentialsInfo}>
           <Text style={styles.credentialsTitle}>Credenciales de prueba:</Text>
-          <Text style={styles.credentialsText}>Email: admin@gmail.com</Text>
-          <Text style={styles.credentialsText}>Contraseña: 1234</Text>
+          <Text style={styles.credentialsText}>Email: {credentials.email}</Text>
+          <Text style={styles.credentialsText}>Contraseña: {credentials.password}</Text>
         </View>
       </View>
     </View>
