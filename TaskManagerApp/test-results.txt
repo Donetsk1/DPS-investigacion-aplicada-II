@@ -1,0 +1,80 @@
+﻿node.exe : PASS 
+__tests__/HomeScreen.test.js
+En línea: 1 Carácter: 1
++ & "C:\Program 
+Files\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (PASS __  
+  tests__/HomeScreen.test.   
+ js:String) [], RemoteExc    
+eption
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+  HomeScreen - Tests 
+Unitarios (Parte de Fernando)
+    ÔêÜ debe renderizar el 
+t├¡tulo del gestor de tareas 
+(321 ms)
+    ÔêÜ debe mostrar mensaje 
+cuando no hay tareas (3 ms)
+    ÔêÜ debe mostrar 
+contador de tareas como "No 
+hay tareas" inicialmente (8 
+ms)
+    ÔêÜ debe mostrar el 
+input para escribir tareas 
+(3 ms)
+    ÔêÜ debe agregar una 
+nueva tarea al presionar el 
+bot├│n Agregar (22 ms)
+    ÔêÜ debe mostrar "1 
+tarea" despu├®s de agregar 
+una (8 ms)
+    ÔêÜ debe agregar 
+m├║ltiples tareas 
+correctamente (20 ms)
+    ÔêÜ debe limpiar el 
+input despu├®s de agregar 
+una tarea (6 ms)
+    ÔêÜ no debe agregar 
+tarea si el input est├í 
+vac├¡o (3 ms)
+    ÔêÜ no debe agregar 
+tarea si el input solo tiene 
+espacios (4 ms)
+    ÔêÜ debe llamar a 
+Alert.alert al presionar 
+eliminar (6 ms)
+    ÔêÜ debe eliminar una 
+tarea al confirmar en el 
+Alert (8 ms)
+    ÔêÜ debe actualizar el 
+contador despu├®s de 
+eliminar una tarea (12 ms)
+    ÔêÜ debe mantener la 
+lista de tareas despu├®s de 
+m├║ltiples operaciones (18 
+ms)
+    ÔêÜ debe generar IDs 
+├║nicos para cada tarea 
+(permite tareas con mismo 
+texto) (13 ms)
+    ÔêÜ debe mostrar la 
+fecha de creaci├│n de cada 
+tarea (7 ms)
+
+Test Suites: 1 passed, 1 
+total
+Tests:       16 passed, 16 
+total
+Snapshots:   0 total
+Time:        1.06 s, 
+estimated 5 s
+Ran all test suites matching 
+__tests__/HomeScreen.test.js.
