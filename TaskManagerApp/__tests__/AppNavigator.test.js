@@ -1,26 +1,26 @@
 import React from 'react';
 import { render, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { View, Text, TouchableOpacity } from 'react-native';
 import AppNavigator from '../src/navigation/AppNavigator';
 
-// Mock de Alert
+
 const mockAlert = jest.fn();
 jest.mock('react-native/Libraries/Alert/Alert', () => ({
   alert: mockAlert,
 }));
 
-// Mock de las pantallas para simplificar
+
 jest.mock('../src/screens/LoginScreen', () => {
   return jest.fn(({ navigation }) => {
     const MockLoginScreen = () => {
       return (
-        <div>
-          <text>Login Screen</text>
-          <button
-            onPress={() => navigation.navigate('Home')}>
-            Ir a Home
-          </button>
-        </div>
+        <View>
+          <Text>Login</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Home')}>
+            <Text>Iniciar sesión</Text>
+          </TouchableOpacity>
+        </View>
       );
     };
     MockLoginScreen.displayName = 'MockLoginScreen';
@@ -28,13 +28,14 @@ jest.mock('../src/screens/LoginScreen', () => {
   });
 });
 
+
 jest.mock('../src/screens/HomeScreen', () => {
   return jest.fn(() => {
     const MockHomeScreen = () => {
       return (
-        <div>
-          <text>Home Screen</text>
-        </div>
+        <View>
+          <Text>Gestor de Tareas</Text>
+        </View>
       );
     };
     MockHomeScreen.displayName = 'MockHomeScreen';
@@ -44,7 +45,6 @@ jest.mock('../src/screens/HomeScreen', () => {
 
 describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
 
-  // ==================== PRUEBA 1: Navegación inicial ====================
   test('debe mostrar la pantalla de Login al iniciar la app', () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -52,7 +52,7 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    expect(getByText('Login Screen')).toBeTruthy();
+    expect(getByText('Login')).toBeTruthy();
   });
 
   test('no debe mostrar Home Screen al iniciar la app', () => {
@@ -62,26 +62,22 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    expect(queryByText('Home Screen')).toBeNull();
+    expect(queryByText('Gestor de Tareas')).toBeNull();
   });
 
-  // ==================== PRUEBA 2: Navegación Login -> Home ====================
   test('debe navegar a Home desde Login con navegación correcta', () => {
-    const { getByText, queryByText } = render(
+    const { getByText } = render(
       <NavigationContainer>
         <AppNavigator />
       </NavigationContainer>
     );
 
-    // Verificar que estamos en Login
-    expect(getByText('Login Screen')).toBeTruthy();
+    expect(getByText('Login')).toBeTruthy();
 
-    // Simular navegación
-    const botonIrHome = getByText('Ir a Home');
-    fireEvent.press(botonIrHome);
+    const botonLogin = getByText('Iniciar sesión');
+    fireEvent.press(botonLogin);
 
-    // Verificar que ahora estamos en Home
-    expect(getByText('Home Screen')).toBeTruthy();
+    expect(getByText('Gestor de Tareas')).toBeTruthy();
   });
 
   test('debe ocultar Login después de navegar a Home', () => {
@@ -91,13 +87,12 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    const botonIrHome = getByText('Ir a Home');
-    fireEvent.press(botonIrHome);
+    const botonLogin = getByText('Iniciar sesión');
+    fireEvent.press(botonLogin);
 
-    expect(queryByText('Login Screen')).toBeNull();
+    expect(queryByText('Login')).toBeNull();
   });
 
-  // ==================== PRUEBA 3: Stack Navigator configurado correctamente ====================
   test('debe tener Login como pantalla inicial', () => {
     render(
       <NavigationContainer>
@@ -105,22 +100,19 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    // La primera pantalla debe ser Login
-    expect(screen.getByText('Login Screen')).toBeTruthy();
+    expect(screen.getByText('Login')).toBeTruthy();
   });
 
   test('debe tener ambas pantallas configuradas en el Stack', () => {
-    // Verificar que el componente renderiza sin errores
     const { getByText } = render(
       <NavigationContainer>
         <AppNavigator />
       </NavigationContainer>
     );
 
-    expect(getByText('Login Screen')).toBeTruthy();
+    expect(getByText('Login')).toBeTruthy();
   });
 
-  // ==================== PRUEBA 4: Integración de flujo completo ====================
   test('debe completar el flujo: App inicia -> Login -> navega a Home', async () => {
     const { getByText } = render(
       <NavigationContainer>
@@ -128,16 +120,13 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    // Paso 1: App inicia en Login
-    expect(getByText('Login Screen')).toBeTruthy();
+    expect(getByText('Login')).toBeTruthy();
 
-    // Paso 2: Usuario navega a Home
-    const botonIrHome = getByText('Ir a Home');
-    fireEvent.press(botonIrHome);
+    const botonLogin = getByText('Iniciar sesión');
+    fireEvent.press(botonLogin);
 
-    // Paso 3: App muestra Home
     await waitFor(() => {
-      expect(getByText('Home Screen')).toBeTruthy();
+      expect(getByText('Gestor de Tareas')).toBeTruthy();
     });
   });
 
@@ -148,20 +137,17 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    // Navegar a Home
-    const botonIrHome = getByText('Ir a Home');
-    fireEvent.press(botonIrHome);
+    const botonLogin = getByText('Iniciar sesión');
+    fireEvent.press(botonLogin);
 
-    // Verificar que Home está visible y Login no
     await waitFor(() => {
-      expect(getByText('Home Screen')).toBeTruthy();
-      expect(queryByText('Login Screen')).toBeNull();
+      expect(getByText('Gestor de Tareas')).toBeTruthy();
+      expect(queryByText('Login')).toBeNull();
     });
   });
 
-  // ==================== PRUEBA 5: Configuración del Stack Navigator ====================
   test('debe crear un Stack Navigator con dos pantallas', () => {
-    const MockedNavigator = require('../src/navigation/AppNavigator');
+    const MockedNavigator = require('../src/navigation/AppNavigator').default;
 
     const { getByText } = render(
       <NavigationContainer>
@@ -169,12 +155,10 @@ describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
       </NavigationContainer>
     );
 
-    // Verificar que la pantalla Login se renderiza
-    expect(getByText('Login Screen')).toBeTruthy();
+    expect(getByText('Login')).toBeTruthy();
   });
 
   test('debe usar createNativeStackNavigator correctamente', () => {
-    // Verificar que el módulo exporta correctamente
     const AppNavigatorModule = require('../src/navigation/AppNavigator');
     
     expect(AppNavigatorModule).toBeDefined();
