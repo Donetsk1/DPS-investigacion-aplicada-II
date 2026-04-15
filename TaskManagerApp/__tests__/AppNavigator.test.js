@@ -1,7 +1,6 @@
 import React from 'react';
 import { render, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { View, Text, TouchableOpacity } from 'react-native';
 import AppNavigator from '../src/navigation/AppNavigator';
 
 
@@ -12,35 +11,31 @@ jest.mock('react-native/Libraries/Alert/Alert', () => ({
 
 
 jest.mock('../src/screens/LoginScreen', () => {
-  return jest.fn(({ navigation }) => {
-    const MockLoginScreen = () => {
-      return (
-        <View>
-          <Text>Login</Text>
-          <TouchableOpacity onPress={() => navigation.navigate('Home')}>
-            <Text>Iniciar sesión</Text>
-          </TouchableOpacity>
-        </View>
-      );
-    };
-    MockLoginScreen.displayName = 'MockLoginScreen';
-    return MockLoginScreen;
-  });
+  const React = require('react');
+  const { View, Text, TouchableOpacity } = require('react-native');
+  const MockLoginScreen = ({ navigation }) => (
+    <View>
+      <Text>Login</Text>
+      <TouchableOpacity onPress={() => navigation.navigate('Home')}>
+        <Text>Iniciar sesión</Text>
+      </TouchableOpacity>
+    </View>
+  );
+  MockLoginScreen.displayName = 'MockLoginScreen';
+  return MockLoginScreen;
 });
 
 
 jest.mock('../src/screens/HomeScreen', () => {
-  return jest.fn(() => {
-    const MockHomeScreen = () => {
-      return (
-        <View>
-          <Text>Gestor de Tareas</Text>
-        </View>
-      );
-    };
-    MockHomeScreen.displayName = 'MockHomeScreen';
-    return MockHomeScreen;
-  });
+  const React = require('react');
+  const { View, Text } = require('react-native');
+  const MockHomeScreen = () => (
+    <View>
+      <Text>Gestor de Tareas</Text>
+    </View>
+  );
+  MockHomeScreen.displayName = 'MockHomeScreen';
+  return MockHomeScreen;
 });
 
 describe('AppNavigator - Tests de Integración (Parte de Fernando)', () => {
